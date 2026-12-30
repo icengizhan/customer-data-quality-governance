@@ -87,7 +87,7 @@ The automation consists of three procedures:
 
 The issue detection procedure also checks for existing open or in-progress issues to prevent repeated active issue records.
 
-To run the complete monitoring process:
+5. Run the monitoring process:
 
 ```sql
 EXEC dbo.RunCustomerDataQualityMonitoring;
