@@ -50,7 +50,7 @@ BEGIN
 
     SELECT 'DQ04',
         SUM(CASE WHEN City NOT IN
-            (N'Ankara', N'Bursa', N'Ýstanbul', N'Ýzmir')
+            (N'Ankara', N'Bursa', N'Ä°stanbul', N'Ä°zmir')
             THEN 1 ELSE 0 END)
     FROM dbo.Customers
 
