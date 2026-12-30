@@ -20,7 +20,7 @@ CREATE TABLE [dbo].[Customers](
 	[City] [nvarchar](50) NOT NULL,
 	[Country] [nvarchar](50) NOT NULL,
 	[RegistrationDate] [date] NOT NULL,
-	[CustomerStatus] [nvarchar](20) NULL,
+	[CustomerStatus] [nvarchar](20) NOT NULL,
  CONSTRAINT [PK_Customers] PRIMARY KEY CLUSTERED 
 (
 	[CustomerID] ASC
