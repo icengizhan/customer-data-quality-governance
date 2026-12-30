@@ -21,22 +21,27 @@ BEGIN
         FailedRecords INT
     );
 
+    -- DQ01: Completeness
     INSERT INTO @Results
     SELECT 'DQ01',
-        SUM(CASE WHEN Email IS NULL AND Phone IS NULL
-            THEN 1 ELSE 0 END)
+        ISNULL(SUM(CASE
+            WHEN Email IS NULL AND Phone IS NULL
+            THEN 1 ELSE 0 END), 0)
     FROM dbo.Customers
 
     UNION ALL
 
+    -- DQ02: Email Validity
     SELECT 'DQ02',
-        SUM(CASE WHEN Email IS NOT NULL
-            AND Email NOT LIKE '%_@_%._%'
-            THEN 1 ELSE 0 END)
+        ISNULL(SUM(CASE
+            WHEN Email IS NOT NULL
+             AND Email NOT LIKE '%_@_%._%'
+            THEN 1 ELSE 0 END), 0)
     FROM dbo.Customers
 
     UNION ALL
 
+    -- DQ03: Uniqueness
     SELECT 'DQ03',
         ISNULL(SUM(DuplicateCount - 1), 0)
     FROM (
@@ -48,27 +53,36 @@ BEGIN
 
     UNION ALL
 
+    -- DQ04: City Validity
     SELECT 'DQ04',
-        SUM(CASE WHEN City NOT IN
-            (N'Ankara', N'Bursa', N'İstanbul', N'İzmir')
-            THEN 1 ELSE 0 END)
+        ISNULL(SUM(CASE
+            WHEN City IS NULL
+              OR City NOT IN
+              (N'Ankara', N'Bursa', N'İstanbul', N'İzmir')
+            THEN 1 ELSE 0 END), 0)
     FROM dbo.Customers
 
     UNION ALL
 
+    -- DQ05: Customer Status Validity
     SELECT 'DQ05',
-        SUM(CASE WHEN CustomerStatus NOT IN
-            ('Active', 'Inactive', 'Pending')
-            THEN 1 ELSE 0 END)
+        ISNULL(SUM(CASE
+            WHEN CustomerStatus IS NULL
+              OR CustomerStatus NOT IN
+              ('Active', 'Inactive', 'Pending')
+            THEN 1 ELSE 0 END), 0)
     FROM dbo.Customers
 
     UNION ALL
 
+    -- DQ06: Registration Date Validity
     SELECT 'DQ06',
-        SUM(CASE WHEN RegistrationDate > GETDATE()
-            THEN 1 ELSE 0 END)
+        ISNULL(SUM(CASE
+            WHEN RegistrationDate > GETDATE()
+            THEN 1 ELSE 0 END), 0)
     FROM dbo.Customers;
 
+    -- Update assessment results
     UPDATE DQR
     SET
         TotalRecords = @TotalRecords,
@@ -123,6 +137,8 @@ BEGIN
         D.RemediationAction
     FROM dbo.Customers C
     CROSS APPLY (
+
+        -- Missing Email
         SELECT
             'Completeness' AS IssueType,
             'Customer email address is missing.' AS IssueDescription,
@@ -133,6 +149,7 @@ BEGIN
 
         UNION ALL
 
+        -- Missing Phone
         SELECT
             'Completeness',
             'Customer phone number is missing.',
@@ -143,6 +160,7 @@ BEGIN
 
         UNION ALL
 
+        -- Invalid Email
         SELECT
             'Validity',
             'Email address has an invalid format.',
@@ -154,6 +172,7 @@ BEGIN
 
         UNION ALL
 
+        -- Possible Duplicate
         SELECT
             'Uniqueness',
             'Possible duplicate customer profile.',
@@ -172,14 +191,19 @@ BEGIN
 
         UNION ALL
 
+        -- Invalid Customer Status
         SELECT
             'Validity',
             'Customer status contains an invalid value.',
             'Customer Data Management',
             'High',
             'Confirm the correct customer status with Customer Data Management and update it according to approved business rules.'
-        WHERE C.CustomerStatus NOT IN ('Active', 'Inactive', 'Pending')
+        WHERE C.CustomerStatus IS NULL
+           OR C.CustomerStatus NOT IN
+              ('Active', 'Inactive', 'Pending')
+
     ) D
+
     WHERE NOT EXISTS (
         SELECT 1
         FROM dbo.DataQualityIssues I
@@ -212,4 +236,12 @@ BEGIN
 
     PRINT 'Monitoring process completed successfully.';
 END;
+GO
+
+
+/* =====================================================
+   4. EXECUTE COMPLETE MONITORING PROCESS
+   ===================================================== */
+
+EXEC dbo.RunCustomerDataQualityMonitoring;
 GO
