@@ -62,6 +62,7 @@ The project includes:
 ## Power BI Dashboard
 
 The dashboard provides an overview of customer data quality, issue distribution, priorities, customer statuses, and rule evaluation results.
+![Power BI Dashboard Preview](dashboard-preview.png)
 
 ## Repository Structure
 
