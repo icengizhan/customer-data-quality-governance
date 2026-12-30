@@ -71,9 +71,11 @@ The project includes:
 4. Execute the script to create the data quality monitoring stored procedures.
 5. Run the monitoring process:
 
-    EXEC dbo.RunCustomerDataQualityMonitoring;
+```sql
+EXEC dbo.RunCustomerDataQualityMonitoring;
+```
 
-Note: The full setup script is intended for initial setup in a new database. Do not run it again on an already populated database.
+**Note:** The full setup script is intended for initial setup in a new database. Do not run it again on an already populated database.
 
 ## SQL Automation
 
@@ -87,7 +89,7 @@ The automation consists of three procedures:
 
 The issue detection procedure also checks for existing open or in-progress issues to prevent repeated active issue records.
 
-5. Run the monitoring process:
+To run the complete monitoring process:
 
 ```sql
 EXEC dbo.RunCustomerDataQualityMonitoring;
