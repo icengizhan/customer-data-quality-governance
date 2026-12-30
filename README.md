@@ -63,6 +63,18 @@ The project includes:
 - Database Validation Constraints
 - Data Quality Assessment Report
 
+## Setup Instructions
+
+1. Open `CustomerDataGovernance_Full_Script.sql` in SQL Server Management Studio (SSMS).
+2. Execute the script to create the database, tables, constraints, and sample data.
+3. Open `Data_Quality_Automation.sql` in SSMS.
+4. Execute the script to create the data quality monitoring stored procedures.
+5. Run the monitoring process:
+
+    EXEC dbo.RunCustomerDataQualityMonitoring;
+
+Note: The full setup script is intended for initial setup in a new database. Do not run it again on an already populated database.
+
 ## SQL Automation
 
 SQL Stored Procedures were developed to automate recurring data quality monitoring activities.
